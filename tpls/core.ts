@@ -11,12 +11,12 @@ import { parse } from "./parse.ts";
 import { render, renderString, renderAsync, renderStringAsync } from "./render.ts";
 
 export class Tpl {
-  config = defaultConfig;
-  templates = new Cacher();
-  templatesSync = new Cacher();
-  templatesAsync = new Cacher();
+  config: typeof defaultConfig = defaultConfig;
+  templates: Cacher = new Cacher();
+  templatesSync: Cacher = new Cacher();
+  templatesAsync: Cacher = new Cacher();
   filepathCache: Record<string, string> = {};
-  TplErr = new TplError();
+  TplErr: TplError = new TplError();
 
   resolvePath?: (this: Tpl, template: string, options?: Partial<Options>) => string;
   readFile?: (this: Tpl, path: string) => string;
@@ -25,7 +25,7 @@ export class Tpl {
     this.config = { ...defaultConfig, ...cfg };
   }
 
-  withConfig(customConfig: Partial<typeof defaultConfig>) {
+  withConfig(customConfig: Partial<typeof defaultConfig>): void {
     this.config = { ...this.config, ...customConfig };
   }
 
@@ -34,7 +34,7 @@ export class Tpl {
     name: string,
     template: string | TemplateFunction<T>,
     options?: { async: boolean }
-  ) {
+  ): void {
     const store = options?.async ? this.templatesAsync : this.templatesSync;
     if (typeof template === "string") {
       store.define(name, this.compile<T>(template, options));
@@ -51,15 +51,15 @@ export class Tpl {
     return compile<T>(this, template, options);
   }
 
-  compileToString(template: string, options?: Partial<Options>) {
+  compileToString(template: string, options?: Partial<Options>): string {
     return compileToString.call(this, template, options);
   }
 
-  compileBody(buffer: AstObject[]) {
+  compileBody(buffer: AstObject[]): string {
     return compileBody.call(this, buffer);
   }
 
-  parse(template: string) {
+  parse(template: string): Array<AstObject> {
     return parse.call(this, template);
   }
 
@@ -78,11 +78,11 @@ export class Tpl {
     template: string | TemplateFunction<T>,
     data?: T,
     meta?: object
-  ) {
+  ): string {
     return render.call(
       this,
       template as unknown as string | TemplateFunction,
-      data as Record<string, any>,
+      data as Record<string, unknown>,
       meta
     );
   }
@@ -92,11 +92,11 @@ export class Tpl {
     template: string | TemplateFunction<T>,
     data?: T,
     meta?: object
-  ) {
+  ): Promise<string> {
     return renderAsync.call(
       this,
       template as unknown as string | TemplateFunction,
-      data as Record<string, any>,
+      data as Record<string, unknown>,
       meta
     );
   }
@@ -105,7 +105,7 @@ export class Tpl {
   renderString<T extends Record<string, any> = Record<string, any>>(
     template: string,
     data?: T
-  ) {
+  ): string {
     return renderString.call(this, template, data);
   }
 
@@ -113,7 +113,7 @@ export class Tpl {
   renderStringAsync<T extends Record<string, any> = Record<string, any>>(
     template: string,
     data?: T
-  ) {
+  ): Promise<string> {
     return renderStringAsync.call(this, template, data);
   }
 }

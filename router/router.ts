@@ -6,10 +6,12 @@ import { WatchPushState } from "./watch/watch_push.ts";
 import { WatchReplace } from "./watch/watch_replace.ts";
 
 // 初始化并挂载到 globalThis
-declare const globalThis: any;
+const globalWithRouter = globalThis as typeof globalThis & {
+  GlobalPagesRouter?: PagesRouter;
+};
 
-export const GlobalPagesRouter = new PagesRouter();
-globalThis.GlobalPagesRouter = GlobalPagesRouter;
+export const GlobalPagesRouter: PagesRouter = new PagesRouter();
+globalWithRouter.GlobalPagesRouter = GlobalPagesRouter;
 
 export type Cleanup = () => void;
 

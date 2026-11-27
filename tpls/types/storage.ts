@@ -1,6 +1,6 @@
 import type { TemplateFunction } from "./compile.ts";
 
-export type CacheObj = { [key: string]: any };
+export type CacheObj = { [key: string]: unknown };
 
 export type Cacher<T = TemplateFunction> = {
   cache: CacheObj;

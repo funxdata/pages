@@ -33,6 +33,7 @@ export class RouteNode implements RouteNodeType {
 
   search_node(path: string): RouteNode | undefined {
     const parts = path.split("/").filter(Boolean);
+    // deno-lint-ignore no-this-alias
     let current: RouteNode = this;
 
     for (const part of parts) {

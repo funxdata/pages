@@ -30,10 +30,9 @@ export const MatchRoute = (
     const child = router_node.children?.[0];
     if (child) {
       return routes.search(`${cur_url.pathname}/${child.pathname}`);
-    } else {
-      console.warn("No child route found for the node");
-      return null;
     }
+    // 没有子路由时就是当前路由本身；返回 null 会让一级路径永远 404。
+    return cur_route;
   }
 
   // 默认返回当前路由

@@ -32,13 +32,9 @@ function handleCache(
   const cached = store?.get(template);
   if (cached) return cached;
 
-  this.TplErr.TplNameResolutionError(
+  return this.TplErr.TplNameResolutionError(
     `Failed to get template '${template}'` +
       (this.config.views ? ` (views: ${this.config.views})` : ""),
-  );
-  // 上面的调用总会抛错；显式 return 让类型检查器确认所有分支都有返回值
-  return this.TplErr.TplNameResolutionError(
-    `Failed to get template '${template}'`,
   );
 }
 
@@ -86,9 +82,8 @@ export function renderString<T extends Record<string, any> = Record<string, any>
   return tplFn.call(this, data, { async: false });
 }
 
-// deno-lint-ignore no-explicit-any
 export function renderStringAsync<
-  T extends Record<string, any> = Record<string, any>,
+  T extends Record<string, unknown> = Record<string, unknown>,
 >(
   this: Tpl,
   template: string,

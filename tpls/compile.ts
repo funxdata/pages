@@ -5,6 +5,7 @@ import type { TemplateFunction,compile as CompileFunction } from "./types/compil
 /* istanbul ignore next */
 const AsyncFunction = async function () {}.constructor; // eslint-disable-line @typescript-eslint/no-empty-function
 
+// deno-lint-ignore no-explicit-any
 export const compile: CompileFunction = <T extends Record<string, any> = Record<string, any>>(
   tpl: Tpl,
   str: string,
