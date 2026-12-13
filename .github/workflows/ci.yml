@@ -4,6 +4,7 @@ on:
   push:
     branches: [main, develop]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   check:
@@ -22,3 +23,34 @@ jobs:
 
       - name: Test
         run: deno test --allow-read test/
+
+  publish:
+    name: Publish JSR + S3
+    needs: check
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Publish to JSR
+        run: deno publish --allow-slow-types
+
+      - name: Build assets
+        run: |
+          deno task pack ./router/router.ts
+          deno task pack ./tpls/browser.ts
+
+      - name: Publish to S3
+        uses: dytescn/dytes@v0.3.1
+        with:
+          command: publish
+          args: --force

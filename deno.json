@@ -27,12 +27,12 @@
     },
     "imports": {
         "@/": "./",
-        "@funxdata/template/uicomps": "jsr:@funxdata/template@^0.1.6/uicomps",
-        "@funxdata/template": "jsr:@funxdata/template@^0.1.6",
-        "@funxdata/toolkit": "jsr:@funxdata/toolkit@^0.1.30",
-        "@std/assert": "jsr:@std/assert@1",
-        "@std/path": "jsr:@std/path@^1.1.1",
-        "tailwindcss": "npm:tailwindcss@^4.2.2"
+        "@funxdata/template/uicomps": "jsr:@funxdata/template@^0.2.0/uicomps",
+        "@funxdata/template": "jsr:@funxdata/template@^0.2.0",
+        "@funxdata/toolkit": "jsr:@funxdata/toolkit@^0.2.23",
+        "@std/assert": "jsr:@std/assert@^1.0.19",
+        "@std/path": "jsr:@std/path@^1.1.6",
+        "tailwindcss": "npm:tailwindcss@^4.3.5"
     },
     "compilerOptions": {
         "lib": [
