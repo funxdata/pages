@@ -191,4 +191,4 @@ route.leave = () => {
 
 - 架构与数据流：[architecture.md](./architecture.md)
 - 导出与版本：[types-and-exports.md](./types-and-exports.md)
-- 关联 issue 跟踪：仓库本地 `todo/issues.md`
+- 关联 issue：由团队内部需求池跟踪，不随仓库提交
