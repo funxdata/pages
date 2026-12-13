@@ -282,6 +282,80 @@ deno task view
 </script>
 ```
 
+## 13. CSS 动态加载与主题切换
+
+### 按路由加载样式
+
+```ts
+const router = globalThis.GlobalPagesRouter;
+
+const dashboard = router.on("/dashboard", "仪表盘");
+dashboard.loadLinks = [
+  "/styles/dashboard.css",
+  "/styles/charts.css",
+];
+dashboard.loadjs = "/pages/dashboard.ts";
+
+router.init();
+```
+
+- 进入 `/dashboard` 时先插入 CSS，再加载 `dashboard.ts`；
+- 离开时默认移除这两个样式表；
+- 需要跨路由复用时设置 `router.config.removeLoadedLinks = false`，或把公共样式留在
+  `index.html` 中。
+
+### 手动切换主题
+
+```html
+<script type="module" src="/assets/router.js"></script>
+<script type="module">
+  const router = globalThis.GlobalPagesRouter;
+  let currentTheme = "light";
+
+  globalThis.setTheme = async (theme) => {
+    if (theme === currentTheme) return;
+
+    await router.loadLink(`/styles/theme-${theme}.css`, {
+      cacheBust: true,
+      timeout: 5_000,
+    });
+    router.removeLink(`/styles/theme-${currentTheme}.css`);
+    currentTheme = theme;
+  };
+</script>
+```
+
+```html
+<button onclick="setTheme('dark')">暗色</button>
+<button onclick="setTheme('light')">亮色</button>
+```
+
+注意：
+
+- 先加载新主题再移除旧主题，避免切换时短暂无样式；
+- `removeLink` 只删除路由插入（带 `data-pages-link`）的样式表，HTML 中手写的
+  `<link>` 不会被删除；
+- 初始主题也通过 `router.loadLink()` 加载时，后续才能用 `removeLink` 完整移除。
+
+### 加载状态与失败处理
+
+```ts
+const loading = document.querySelector("#loading");
+
+try {
+  loading?.removeAttribute("hidden");
+  await router.loadLink("/styles/report.css", { timeout: 8_000 });
+  renderReport();
+} catch (error) {
+  console.error("样式加载失败，仍展示无样式内容", error);
+} finally {
+  loading?.setAttribute("hidden", "");
+}
+```
+
+`loadLink` 失败时会自动移除已插入的 `<link>`，页面可以继续渲染；路由级
+`loadLinks` 的失败会进入 `onLoadError`，不会中断 `loadjs` 与生命周期回调。
+
 ## 相关文档
 
 - 路由 API：[router.md](./router.md)

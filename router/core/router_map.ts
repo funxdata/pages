@@ -4,6 +4,7 @@ import type {
   RouteLoadOptions,
 } from "@/types/router.ts";
 import { service_plugin } from "./service_plugin.ts";
+import { hasLink, loadLink } from "./link.ts";
 import {
   canonicalUrl,
   getPathLevel,
@@ -17,10 +18,12 @@ export class Route implements RouteType {
   pathname: string;
   title?: string; // 节点名称
   loadjs?: string;
+  loadLinks?: string[];
   keepLoadedScript = false;
   keepAlive?: boolean;
   params: Record<string, string> = {};
   loadedScripts: HTMLScriptElement[] = [];
+  loadedLinks: HTMLLinkElement[] = [];
   hook?: CallBackFn;
   already?: CallBackFn;
   before?: CallBackFn;
@@ -40,6 +43,9 @@ export class Route implements RouteType {
   }
 
   async do_load(): Promise<void> {
+    if (this.loadLinks?.length) {
+      await this.do_load_links();
+    }
     if (this.loadjs) {
       await this.do_load_script();
     } else {
@@ -56,6 +62,47 @@ export class Route implements RouteType {
     if (this.before) await this.before();
     if (this.hook) await this.hook();
     if (this.after) await this.after();
+  }
+
+  /**
+   * 加载路由配置的样式表。
+   * 单个文件失败不会中断路由加载，只会触发 onLoadError。
+   */
+  async do_load_links(): Promise<void> {
+    const urls = this.loadLinks?.filter((url) => url) ?? [];
+    if (urls.length === 0) return;
+
+    const seen = new Set<string>();
+    const tasks: Promise<void>[] = [];
+
+    for (const url of urls) {
+      const canonical = canonicalUrl(url);
+      if (seen.has(canonical)) continue;
+      seen.add(canonical);
+
+      const loaded = this.loadedLinks.some((link) =>
+        link.isConnected && canonicalUrl(link.href) === canonical
+      );
+      // 页面中已有同地址样式表（宿主或其他路由加载）时，不重复插入也不接管所有权
+      if (loaded || hasLink(canonical)) continue;
+
+      tasks.push(
+        loadLink(url, {
+          cacheBust: this.options.cacheBust,
+          timeout: this.options.scriptTimeout,
+        }).then((link) => {
+          if (!this.loadedLinks.includes(link)) {
+            this.loadedLinks.push(link);
+          }
+        }).catch((error: unknown) => {
+          this.onLoadError?.(
+            error instanceof Error ? error : new Error(String(error)),
+          );
+        }),
+      );
+    }
+
+    await Promise.all(tasks);
   }
 
   async do_load_script(): Promise<void> {
@@ -163,16 +210,22 @@ export class Route implements RouteType {
   }
 
   /**
-   * 离开路由时清理本次加载的脚本。
+   * 离开路由时清理本次加载的脚本与样式表。
    * 移除 <script> 不会撤销模块副作用，需要页面自行在 leave 中清理。
    */
-  do_unload(removeScripts = true): void {
+  do_unload(removeScripts = true, removeLinks = removeScripts): void {
     if (removeScripts) {
       for (const script of this.loadedScripts) {
         script.remove();
       }
     }
+    if (removeLinks) {
+      for (const link of this.loadedLinks) {
+        link.remove();
+      }
+    }
     this.loadedScripts = [];
+    this.loadedLinks = [];
     this.loadingScript = undefined;
   }
 }

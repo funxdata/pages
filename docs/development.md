@@ -87,11 +87,11 @@ publish（needs: check）
 assets/pages_<name>_<version>.js
 ```
 
-例如 `1.0.2` 版本：
+例如 `1.1.0` 版本：
 
 ```text
-assets/pages_router_1_0_2.js
-assets/pages_browser_1_0_2.js
+assets/pages_router_1_1_0.js
+assets/pages_browser_1_1_0.js
 ```
 
 策略：
@@ -145,8 +145,8 @@ assets/pages_browser_1_0_2.js
 - 排查：
 
   ```bash
-  curl -I https://<bucket>/assets/pages_browser_1_0_2.js
-  curl -I https://<bucket>/assets/pages_browser_1_0_2.css
+  curl -I https://<bucket>/assets/pages_browser_1_1_0.js
+  curl -I https://<bucket>/assets/pages_browser_1_1_0.css
   ```
 
 - 处理：等待 `dytescn/dytes#42` 修复，或手工修正对象元数据。

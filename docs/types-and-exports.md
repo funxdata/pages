@@ -21,6 +21,7 @@
 | 类型 | 单一来源 | 说明 |
 | --- | --- | --- |
 | `Route` / `RouteNode` / `PagesRouterInfo` / `PagesRouterConfig` | `router/types.ts` | 路由实例、配置、树节点 |
+| `LinkLoadOptions` | `router/core/link.ts` | `loadLink` 的缓存与超时参数 |
 | `Tpl` | `tpls/types/core.ts` | 从 `class Tpl` 推导 |
 | `TplConfig` / `Options` | `tpls/types/config.ts` | 模板配置 |
 | `AstObject` / `TagType` | `tpls/types/parse.ts` | 解析 AST |
@@ -32,6 +33,7 @@
 
 ```ts
 import type {
+  LinkLoadOptions,
   PagesRouterConfig,
   PagesRouterInfo,
   Route,
@@ -40,6 +42,12 @@ import type { Tpl } from "@funxdata/pages/tplstype";
 
 const config: Partial<PagesRouterConfig> = {
   removeLoadedScripts: true,
+  removeLoadedLinks: true,
+};
+
+const linkOptions: LinkLoadOptions = {
+  cacheBust: true,
+  timeout: 5_000,
 };
 
 declare const router: PagesRouterInfo;
@@ -55,14 +63,14 @@ declare const tpl: Tpl;
 {
   "name": "pages",
   "uuid": "84affd48-50de-4850-ac51-c6eee2d30f35",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "pages for html render",
   "keywords": ["pages", "html"],
   "author": "funxdata",
   "type": "web",
   "exports": {
-    "./assets/pages_browser_1_0_2.js": "browser.js",
-    "./assets/pages_router_1_0_2.js": "router.js"
+    "./assets/pages_browser_1_1_0.js": "browser.js",
+    "./assets/pages_router_1_1_0.js": "router.js"
   }
 }
 ```

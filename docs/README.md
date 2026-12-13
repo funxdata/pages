@@ -4,7 +4,7 @@
 它不依赖任何前端框架，入口是一个 ES Module，既能作为 JSR 包导入，也能直接通过
 `<script type="module">` 加载。
 
-- 当前版本：`1.0.2`（以 `deno.json` / `dytes.json` 为准）
+- 当前版本：`1.1.0`（以 `deno.json` / `dytes.json` 为准）
 - 运行时：Deno 2.x、现代浏览器（支持 ES Module、History API）
 - 许可协议：MIT
 
@@ -12,7 +12,7 @@
 
 | 模块 | 入口 | 说明 |
 | --- | --- | --- |
-| 路由 | `@funxdata/pages/router` | `PagesRouter` 类，History API 导航、按路由加载脚本、脚本清理、keep-alive、动态参数、分页 |
+| 路由 | `@funxdata/pages/router` | `PagesRouter` 类，History API 导航、按路由加载脚本与 CSS、资源清理、keep-alive、动态参数、分页 |
 | 路由浏览器入口 | `@funxdata/pages/router/browser` | 创建 `GlobalPagesRouter` 并自动劫持点击、`pushState`、`replaceState`、`popstate` |
 | 模板 | `@funxdata/pages/tpls` | `Tpl` 类（Deno 端带文件读取），支持转义/原样插值、`include`、`layout`、同步/异步渲染 |
 | 模板浏览器入口 | `@funxdata/pages/tpls/browser` | 创建 `globalThis.TplToHtml`，默认开启缓存 |
@@ -24,7 +24,7 @@
 | 文档 | 内容 |
 | --- | --- |
 | [getting-started.md](./getting-started.md) | 安装、浏览器接入、最小可运行示例、Deno 端模板示例 |
-| [router.md](./router.md) | 路由完整 API、生命周期、脚本加载与清理、动态路由、keep-alive、分页、全局监听 |
+| [router.md](./router.md) | 路由完整 API、生命周期、脚本与样式表加载/清理、动态路由、keep-alive、分页、全局监听 |
 | [tpls.md](./tpls.md) | 模板语法、配置、渲染 API、文件模板、`include` / `layout`、插件与错误 |
 | [tools.md](./tools.md) | 分页组件的参数、DOM 契约、回调与完整示例 |
 | [browser-entry.md](./browser-entry.md) | 浏览器入口的加载顺序、全局变量、与宿主页面集成方式 |
@@ -44,7 +44,7 @@
 
 | 模块 | 状态 | 备注 |
 | --- | --- | --- |
-| 路由核心 `PagesRouter` | 稳定 | 已覆盖脚本加载、清理、keep-alive、动态路由、分页 |
+| 路由核心 `PagesRouter` | 稳定 | 已覆盖脚本/CSS 加载与清理、keep-alive、动态路由、分页 |
 | 浏览器入口 `GlobalPagesRouter` | 稳定 | 会安装全局监听，可作为单例使用 |
 | 模板核心 `Tpl` | 稳定 | 语法与 EJS 兼容，文件模板面向 Deno |
 | 模板浏览器入口 `TplToHtml` | 稳定 | 仅字符串/已注册模板，不支持文件读取 |

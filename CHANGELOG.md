@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+### Added
+
+- 路由支持按需加载/移除 CSS：`Route.loadLinks`、`PagesRouter.loadLink()` /
+  `removeLink()`，支持 URL 去重、超时与 `onLoadError`；新增配置
+  `removeLoadedLinks` 与类型 `LinkLoadOptions`。
+
 ## 0.0.27
 
 ### Added

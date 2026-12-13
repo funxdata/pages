@@ -1,4 +1,5 @@
 import type {
+  LinkLoadOptions,
   PagesRouterConfig,
   PagesRouterInfo,
   PagesRouterOptions,
@@ -9,6 +10,10 @@ import { Route } from "./core/router_map.ts";
 import { MatchRoute } from "./core/match.ts";
 import { isDynamicPath, matchPattern } from "./core/pattern.ts";
 import { is_only_Pagination, safeURL } from "./core/check_url.ts";
+import {
+  loadLink as load_page_link,
+  removeLink as remove_page_link,
+} from "./core/link.ts";
 
 type KeepAliveEntry = {
   html: string;
@@ -34,6 +39,7 @@ export class PagesRouter implements PagesRouterInfo {
   constructor(options: PagesRouterOptions = {}) {
     this.config = {
       removeLoadedScripts: options.removeLoadedScripts ?? true,
+      removeLoadedLinks: options.removeLoadedLinks ?? true,
       scriptTimeout: options.scriptTimeout ?? 10_000,
       cacheBust: options.cacheBust ?? true,
       keepAlive: options.keepAlive ?? false,
@@ -163,6 +169,16 @@ export class PagesRouter implements PagesRouterInfo {
     this.is_load = false;
   }
 
+  /** 动态加载 CSS（<link rel="stylesheet">），同一 URL 并发加载会复用 */
+  loadLink(url: string, options?: LinkLoadOptions): Promise<HTMLLinkElement> {
+    return load_page_link(url, options);
+  }
+
+  /** 移除由 loadLink 动态加载的 CSS；传元素时直接移除该节点 */
+  removeLink(target: string | HTMLLinkElement): boolean {
+    return remove_page_link(target);
+  }
+
   /** 清理 keep-alive 缓存：不传参数时清空全部 */
   clearKeepAlive(path?: string): void {
     if (path === undefined) {
@@ -253,9 +269,10 @@ export class PagesRouter implements PagesRouterInfo {
       }
     }
 
-    // keep-alive 页面保留脚本，避免返回时重新执行页面初始化
+    // keep-alive 页面保留资源，避免返回时重新执行页面初始化
     route.do_unload(
       this.config.removeLoadedScripts && !route.keepLoadedScript && !keepAlive,
+      this.config.removeLoadedLinks && !keepAlive,
     );
   }
 

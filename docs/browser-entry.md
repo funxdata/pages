@@ -45,8 +45,8 @@ assets/pages_router_<version>.js
 ```json
 {
   "exports": {
-    "./assets/pages_browser_1_0_2.js": "browser.js",
-    "./assets/pages_router_1_0_2.js": "router.js"
+    "./assets/pages_browser_1_1_0.js": "browser.js",
+    "./assets/pages_router_1_1_0.js": "router.js"
   }
 }
 ```
@@ -90,6 +90,9 @@ assets/pages_router_<version>.js
   router.init();
 </script>
 ```
+
+全局实例同样提供 `router.loadLink()` / `router.removeLink()`，用于按需加载与移除 CSS；
+详见 [router.md 的样式表动态加载](./router.md#样式表动态加载)。
 
 ### 同时使用
 

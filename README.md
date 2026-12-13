@@ -61,6 +61,7 @@ import { PagesRouter } from "@funxdata/pages/router";
 
 const router = new PagesRouter({
   removeLoadedScripts: true, // 离开路由时移除本次加载的 script（默认 true）
+  removeLoadedLinks: true, // 离开路由时移除本次加载的样式表（默认 true）
   cacheBust: true, // 脚本 URL 追加随机参数（默认 true）
   scriptTimeout: 10_000, // 脚本加载超时（毫秒）
   keepAlive: false, // 全局开启 keep-alive
@@ -81,6 +82,8 @@ const router = new PagesRouter({
 | `replace(url)` | 替换当前 history 并加载页面 |
 | `loading(url)` | 只加载页面，不写 history |
 | `init(url?)` | 首次导航 |
+| `loadLink(url, options?)` | 动态加载 CSS 并返回 `<link>` |
+| `removeLink(url \| element)` | 移除由 `loadLink` 加载的 CSS |
 | `clearKeepAlive(path?)` | 清理 keep-alive 缓存 |
 
 ### `Route`
@@ -90,6 +93,7 @@ const router = new PagesRouter({
 | `pathname` | 路由路径，支持 `/user/:id`、`/files/*` |
 | `params` | 动态路由参数，如 `{ id: "42" }` |
 | `loadjs` | 进入路由时加载的脚本 |
+| `loadLinks` | 进入路由时加载的样式表列表 |
 | `hook` | 页面初始化回调 |
 | `already` / `before` / `after` | 生命周期回调，顺序：already → before → hook → after |
 | `leave` | 离开路由时执行 |
@@ -112,6 +116,18 @@ const router = new PagesRouter({
 
 > 移除 `<script>` 不会撤销已执行模块的副作用（全局变量、事件监听、定时器）。
 > 需要彻底卸载时，请在 `leave` 中清理。
+
+### 样式表加载与清理
+
+`route.loadLinks = ["/styles/home.css"]` 会在进入路由时插入
+`<link rel="stylesheet" data-pages-link>`，离开时按 `removeLoadedLinks` 清理。也可以手动调用
+`router.loadLink(url, { cacheBust, timeout })` / `router.removeLink(url | element)`，
+用于主题切换、打印样式等场景。
+
+- 同一 URL 自动去重，`removeLink(url)` 只移除路由插入的样式表；
+- 加载失败或超时会自动移除节点并 `reject`；
+- 更多示例见 [docs/router.md](./docs/router.md#样式表动态加载) 与
+  [docs/examples.md](./docs/examples.md#13-css-动态加载与主题切换)。
 
 ### 动态路由
 

@@ -10,10 +10,11 @@
 │   ├── types.ts            路由类型（单一来源）
 │   ├── core/
 │   │   ├── check_url.ts    URL 解析、跨域判断、组合键判断、分页判断
+│   │   ├── link.ts         样式表动态加载与移除（loadLink / removeLink）
 │   │   ├── match.ts        路由匹配与一级目录规则
 │   │   ├── pattern.ts      动态路由匹配（:param / *）
 │   │   ├── route_node.ts   路由树
-│   │   ├── router_map.ts   Route 类（脚本加载、生命周期、清理）
+│   │   ├── router_map.ts   Route 类（脚本/样式加载、生命周期、清理）
 │   │   ├── service_plugin.ts  扩展占位（当前为空）
 │   │   └── utils.ts        URL 规范化、去重、缓存参数
 │   └── watch/              全局监听
@@ -101,10 +102,11 @@ WatchClickLink
   ├─ 有旧路由 → leave_route()
   │    ├─ route.leave()
   │    ├─ keep-alive 保存 DOM / 滚动
-  │    └─ route.do_unload() 清理脚本
+  │    └─ route.do_unload() 清理脚本与样式表
   └─ restore_route(rt)
        ├─ 命中 keep-alive → 恢复 DOM，跳过 do_load
        └─ 未命中 → route.do_load()
+            ├─ loadLinks → 插 <link>（失败不阻断）
             ├─ loadjs → 插脚本 → hook()
             └─ 无 loadjs → already → before → hook → after
 ```

@@ -1,11 +1,19 @@
+import type { LinkLoadOptions } from "./core/link.ts";
+
 /** 路由回调，允许同步或异步 */
 export type CallBackFn = () => Promise<void> | void;
 
 /** 路由列表 */
 export type RouteMap = Route[];
 
-// deno-lint-ignore no-explicit-any
-export type HistoryStateArgs = [state: any, title: string, url?: string | URL | null];
+export type HistoryStateArgs = [
+  // deno-lint-ignore no-explicit-any
+  state: any,
+  title: string,
+  url?: string | URL | null,
+];
+
+export type { LinkLoadOptions } from "./core/link.ts";
 
 /** 单条路由的加载配置 */
 export type RouteLoadOptions = {
@@ -19,6 +27,8 @@ export type Route = {
   pathname: string; // 路由地址，支持 /user/:id 与 /files/*
   title?: string; // 路由标题
   loadjs?: string; // 需要加载的 js 文件
+  /** 需要加载的 css 文件列表，离开路由时默认移除 */
+  loadLinks?: string[];
   /** 为 true 时离开该路由后保留已加载的脚本 */
   keepLoadedScript?: boolean;
   /** 为 true 时缓存页面 DOM 与滚动位置（需配置 container） */
@@ -27,6 +37,8 @@ export type Route = {
   params: Record<string, string>;
   /** 由该路由加载的脚本，用于离开时清理 */
   loadedScripts: HTMLScriptElement[];
+  /** 由该路由加载的样式表，用于离开时清理 */
+  loadedLinks: HTMLLinkElement[];
   hook?: CallBackFn; // 正式的回调方法
   already?: CallBackFn; // 执行前的方法
   before?: CallBackFn; // 执行前执行的
@@ -37,7 +49,7 @@ export type Route = {
   onLoadError?: (error: Error) => void;
   is_history: number; // 1 = pushState，其它值 = replaceState
   do_load(): Promise<void>;
-  do_unload(removeScripts?: boolean): void;
+  do_unload(removeScripts?: boolean, removeLinks?: boolean): void;
   load_Pagination(): Promise<void>;
 };
 
@@ -55,6 +67,8 @@ export type RouteNode = {
 export type PagesRouterConfig = {
   /** 离开路由时移除本次加载的 script，默认 true */
   removeLoadedScripts: boolean;
+  /** 离开路由时移除本次加载的样式表，默认 true */
+  removeLoadedLinks: boolean;
   /** 脚本加载超时时间（毫秒），默认 10000 */
   scriptTimeout: number;
   /** 脚本 URL 是否追加随机参数，默认 true */
@@ -91,6 +105,10 @@ export interface PagesRouterInfo {
   loading(redirt_url: string): Promise<void>;
   search(path: string): Route | null;
   init(url?: string): void;
+  /** 动态加载 CSS（<link rel="stylesheet">），支持按 URL 去重 */
+  loadLink(url: string, options?: LinkLoadOptions): Promise<HTMLLinkElement>;
+  /** 移除由 loadLink 动态加载的 CSS */
+  removeLink(target: string | HTMLLinkElement): boolean;
   /** 清理 keep-alive 缓存：不传参数时清空全部 */
   clearKeepAlive(path?: string): void;
 }

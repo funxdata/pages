@@ -81,8 +81,8 @@ router.init();
 仓库的 `deno task pack` 会生成带版本号的文件，例如：
 
 ```text
-assets/pages_browser_1_0_2.js
-assets/pages_router_1_0_2.js
+assets/pages_browser_1_1_0.js
+assets/pages_router_1_1_0.js
 ```
 
 这些文件发布到 S3 后可在页面中直接加载：
