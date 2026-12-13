@@ -6,6 +6,20 @@
 - 模板：`tpls/`，EJS 风格语法，支持转义插值、`include`、`layout`、同步/异步渲染。
 - 工具：`tools/`，目前提供分页组件。
 
+## 文档
+
+完整文档见 [`docs/`](./docs/README.md)：
+
+- [快速开始](./docs/getting-started.md)
+- [路由 API](./docs/router.md)
+- [模板 API](./docs/tpls.md)
+- [分页组件](./docs/tools.md)
+- [浏览器入口](./docs/browser-entry.md)
+- [架构与数据流](./docs/architecture.md)
+- [导出、类型与版本](./docs/types-and-exports.md)
+- [开发、测试与发布](./docs/development.md)
+- [示例 Demo 集](./docs/examples.md)
+
 ## 安装
 
 ```bash
@@ -164,8 +178,9 @@ deno check router/router.ts router/core.ts tpls/browser.ts tpls/index.ts \
   src/app.ts src/router.ts src/tpls.ts
 ```
 
-`assets/browser.js` 与 `assets/router.js` 是 `deno task pack` 的产物；
-修改对应源码后需要重新打包并提交（或由发布流程生成）。
+`assets/browser.js` 与 `assets/router.js` 是远端发布路径；本地构建产物为
+`assets/pages_<entry>_<version>.js`，由 `deno task pack` 或 CI 生成，不提交到 git。
+修改对应源码后执行 `deno task pack` 即可重新生成。
 
 ## 目录
 
@@ -176,5 +191,6 @@ tools/    工具（分页）
 src/      文档站演示页面
 examples/ 示例脚本与模板
 test/     单元测试
-todo/     需求池与未完成事项
+docs/     项目文档
+assets/   演示样式、字体、路由 JSON 与构建产物
 ```

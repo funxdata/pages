@@ -18,7 +18,8 @@
         "node_modules",
         "index.html",
         ".prettierrc",
-        "plugin"
+        "plugin",
+        "assets"
     ],
     "tasks": {
         "view": "deno run --allow-sys --allow-net --allow-read  --allow-run --allow-env --allow-ffi  --allow-write  jsr:@funxdata/toolkit/view",
