@@ -71,7 +71,7 @@ check
 publish（needs: check）
   ├─ 仅在 push main 或 workflow_dispatch 时运行
   ├─ permissions: contents: read, id-token: write
-  ├─ deno publish --allow-slow-types --minimum-dependency-age=0
+  ├─ deno publish --allow-slow-types
   ├─ deno task pack ./router/router.ts
   ├─ deno task pack ./tpls/browser.ts
   └─ dytescn/dytes@v0.3.1 → publish --force
