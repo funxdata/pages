@@ -89,13 +89,17 @@ export class PagesRouter implements PagesRouterInfo {
   }
 
   async navigate(redirt_url: string): Promise<void> {
-    const check_pg = is_only_Pagination(redirt_url);
     const to_url = safeURL(redirt_url);
     if (!to_url) return this.not_found(redirt_url);
 
     // 先用 MatchRoute 匹配路由（动态路由会在 search 中写入 params）
     const rt = MatchRoute(this, to_url);
     if (!rt) return this.not_found(redirt_url);
+
+    // 只有注册了 Pagination 回调的路由才把同路径 query 变化当作分页；
+    // 否则（如 /chat → /chat?uid=xxx）按普通导航重新加载页面模块。
+    const has_pagination = typeof rt.Pagination === "function";
+    const check_pg = is_only_Pagination(redirt_url) && has_pagination;
 
     // 根据匹配结果决定 push/replace
     this.clear_current_search();
@@ -104,8 +108,15 @@ export class PagesRouter implements PagesRouterInfo {
       : this._replaceState(redirt_url);
 
     // 分页或普通加载
-    if (check_pg && !this.is_load) {
+    if (check_pg && has_pagination && this.currentRoute === rt) {
+      // 同路由的 query 变化且注册了分页回调：只做分页加载，不重新执行页面模块
       await this.only_load_pagination(rt);
+    } else if (this.currentRoute === rt && !has_pagination) {
+      // 同一路由重新导航（例如 /chat → /chat?uid=xxx、切换对话）：先卸载当前脚本，
+      // 使 do_load 重新注入并执行页面模块，而不是复用仍在页面上的旧脚本。
+      await this.leave_route(rt);
+      this.currentRoute = null;
+      await this._match_loading(rt, to_url, false);
     } else {
       await this._match_loading(rt, to_url, check_pg);
     }
