@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.2
+
+### Fixed
+
+- 同 pathname、仅 query 变化的同路由导航（如 `/chat` → `/chat?uid=xxx`、切换对话/新建对话）：
+  - 仅在路由注册了 `Pagination` 回调时走分页加载；
+  - 未注册 `Pagination` 时先 `leave_route` 卸载当前脚本/样式，再重新加载页面模块，
+    不再复用仍在页面上的旧脚本导致内容不刷新。
+- 新增 `test/same_route_navigate_test.ts`（同路由重载 / 分页回调 / 跨路由 3 项）。
+
 ## 1.1.0
 
 ### Added

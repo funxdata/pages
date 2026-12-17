@@ -50,7 +50,7 @@ jobs:
           deno task pack ./tpls/browser.ts
 
       - name: Publish to S3
-        uses: dytescn/dytes@v0.3.1
+        uses: dytescn/dytes@v0.3.11
         with:
           command: publish
           args: --force
